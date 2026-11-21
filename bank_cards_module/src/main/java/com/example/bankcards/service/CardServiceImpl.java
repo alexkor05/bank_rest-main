@@ -4,6 +4,7 @@ import com.example.bankcards.dto.*;
 import com.example.bankcards.entity.*;
 import com.example.bankcards.exception.EntityNotFoundException;
 import com.example.bankcards.exception.InsufficientFundsException;
+import com.example.bankcards.exception.InvalidCardStatusException;
 import com.example.bankcards.exception.UserNotOwnerProvidedCardException;
 import com.example.bankcards.mapper.CardMapper;
 import com.example.bankcards.outbox.dto.CardCreatedPayload;
@@ -135,6 +136,7 @@ public class CardServiceImpl implements ICardService{
         Card toCard = cardRepository.findById(transferRequest.toCardId())
                 .orElseThrow(() -> new EntityNotFoundException("Card with ID=" + transferRequest.toCardId() + " not found"));
 
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
@@ -147,6 +149,12 @@ public class CardServiceImpl implements ICardService{
                     String.format("The user with ID = %s is not the owner of the provided card with ID = %s", userPrincipal.getId(), toCard.getId()));
         }
 
+        if(fromCard.getStatus() != Status.ACTIVE) {
+            throw new InvalidCardStatusException(fromCard.getId(), fromCard.getStatus());
+        }
+        if(toCard.getStatus() != Status.ACTIVE) {
+            throw new InvalidCardStatusException(fromCard.getId(), toCard.getStatus());
+        }
 
         if(fromCard.getBalance().compareTo(transferRequest.amount()) < 0) {
             throw new InsufficientFundsException("Insufficient funds on the card balance");

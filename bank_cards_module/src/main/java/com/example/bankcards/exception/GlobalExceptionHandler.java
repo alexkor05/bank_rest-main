@@ -40,7 +40,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(UserNotOwnerProvidedCardException.class)
     public ProblemDetail userNotOwnerProvidedCardExceptionHandler(UserNotOwnerProvidedCardException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         problemDetail.setTitle("User not owner provided card");
         return problemDetail;
     }
@@ -70,7 +70,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problemDetail.setProperty("email", ex.getEmail());
         problemDetail.setTitle("Email already exists");
+        return problemDetail;
+    }
 
+    @ExceptionHandler(InvalidCardStatusException.class)
+    public ProblemDetail invalidCardStatusExceptionHandler(InvalidCardStatusException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setProperty("cardId", ex.getCardId());
+        problemDetail.setProperty("cardStatus", ex.getCardStatus());
+        problemDetail.setTitle("Card is not active");
         return problemDetail;
     }
 
