@@ -40,7 +40,7 @@ public class SecurityConfig {
 //                        .requestMatchers("/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/users").not().authenticated()
                                 .requestMatchers(HttpMethod.GET, "/api/users").hasAuthority("ADMIN")
-                                .requestMatchers(HttpMethod.PUT, "/api/cards/transfer").hasAnyAuthority("USER", "ADMIN")
+                                .requestMatchers(HttpMethod.POST, "/api/cards/transfer").hasAnyAuthority("USER", "ADMIN")
                                 .requestMatchers(HttpMethod.DELETE, "/api/users/**", "/api/cards/**").hasAuthority("ADMIN")
                                 .requestMatchers(HttpMethod.POST, "/api/cards/**").hasAnyAuthority("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/cards/**").hasAnyAuthority("ADMIN", "USER")

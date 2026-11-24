@@ -23,6 +23,7 @@ public record CreateUserRequest(
         @Schema(description = "Birthdate", example = "1993-05-02")
         @DateTimeFormat(pattern = "yyyy-MM-dd")
         @Past
+        @NotNull
         LocalDate birthDate,
 
         @Schema(description = "Email", example = "johnsmith@gmail.com")

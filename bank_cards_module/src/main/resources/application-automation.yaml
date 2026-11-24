@@ -1,0 +1,46 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/bank_cards_qa
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+#  kafka:
+#    bootstrap-servers: localhost:9092
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration:
+    access: 900000
+    refresh: 604800000
+
+outbox:
+  batchSize: 100
+  maxRetryAttempts: 3
+
+app:
+  kafka:
+    topics:
+      bankEvents: bank-events
+    bootstrap-servers: "localhost:9092"
+
+security:
+  card:
+    pass: ${SECURITY_CARD_PASS}
+    salt: ${SECURITY_CARD_SALT}
