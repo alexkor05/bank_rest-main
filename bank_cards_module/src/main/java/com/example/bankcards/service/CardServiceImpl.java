@@ -153,7 +153,7 @@ public class CardServiceImpl implements ICardService{
             throw new InvalidCardStatusException(fromCard.getId(), fromCard.getStatus());
         }
         if(toCard.getStatus() != Status.ACTIVE) {
-            throw new InvalidCardStatusException(fromCard.getId(), toCard.getStatus());
+            throw new InvalidCardStatusException(toCard.getId(), toCard.getStatus());
         }
 
         if(fromCard.getBalance().compareTo(transferRequest.amount()) < 0) {
