@@ -1,3 +1,4 @@
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/bank_cards_qa
@@ -42,3 +43,5 @@ security:
   card:
     pass: ${SECURITY_CARD_PASS}
     salt: ${SECURITY_CARD_SALT}
+server:
+  port: 8081

@@ -1,8 +1,6 @@
 spring:
 
   datasource:
-#    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/bank_cards}
-#    url: ${SPRING_DATASOURCE_URL}
     url: jdbc:postgresql://localhost:5433/bank_cards
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}

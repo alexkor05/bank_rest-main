@@ -6,9 +6,7 @@ pipeline {
     }
 
     triggers {
-
         githubPush()
-
     }
 
     stages {

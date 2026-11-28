@@ -17,8 +17,8 @@ spec:
           image: bank-cards-module:1.0
           imagePullPolicy: IfNotPresent
           env:
-            - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql://host.docker.internal:5433/bank_cards"
+#            - name: SPRING_DATASOURCE_URL
+#              value: "jdbc:postgresql://host.docker.internal:5433/bank_cards"
             - name: REDIS_URL
               value: "host.docker.internal"
           ports:
