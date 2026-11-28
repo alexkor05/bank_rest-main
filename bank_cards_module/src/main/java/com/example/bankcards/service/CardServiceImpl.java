@@ -4,6 +4,7 @@ import com.example.bankcards.dto.*;
 import com.example.bankcards.entity.*;
 import com.example.bankcards.exception.EntityNotFoundException;
 import com.example.bankcards.exception.InsufficientFundsException;
+import com.example.bankcards.exception.InvalidCardStatusException;
 import com.example.bankcards.exception.UserNotOwnerProvidedCardException;
 import com.example.bankcards.mapper.CardMapper;
 import com.example.bankcards.outbox.dto.CardCreatedPayload;
@@ -13,7 +14,7 @@ import com.example.bankcards.outbox.service.OutboxService;
 import com.example.bankcards.repository.CardRepository;
 import com.example.bankcards.repository.UserRepository;
 import com.example.bankcards.security.UserPrincipal;
-import com.example.bankcards.util.CardSecurityUtils;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
@@ -39,6 +40,7 @@ public class CardServiceImpl implements ICardService{
     private final UserRepository userRepository;
     private final OutboxService outboxService;
     private final CardMapper cardMapper;
+    private final CardSecurityService cardSecurityService;
 
     @Override
     @Transactional
@@ -49,13 +51,13 @@ public class CardServiceImpl implements ICardService{
 
         card.setUser(user);
 
-        CardSecurityUtils.encrypt(card);
+        cardSecurityService.encrypt(card);
 
         Card createdCard = cardRepository.save(card);
 
         CardDto cardDto = cardMapper.toCardDto(createdCard);
-        CardSecurityUtils.decrypt(cardDto);
-        CardSecurityUtils.mask(cardDto);
+        cardSecurityService.decrypt(cardDto);
+        cardSecurityService.mask(cardDto);
 
         CardCreatedPayload payload = new CardCreatedPayload(
                 createdCard.getId(),
@@ -82,8 +84,8 @@ public class CardServiceImpl implements ICardService{
 
         CardDto cardDto = cardMapper.toCardDto(card);
 
-        CardSecurityUtils.decrypt(cardDto);
-        CardSecurityUtils.mask(cardDto);
+        cardSecurityService.decrypt(cardDto);
+        cardSecurityService.mask(cardDto);
 
         return cardDto;
 
@@ -99,14 +101,14 @@ public class CardServiceImpl implements ICardService{
         card.setStatus(updateCardRequest.status());
         card.setBalance(updateCardRequest.balance());
         card.setExpiryDate(updateCardRequest.expiryDate());
-        CardSecurityUtils.encrypt(card);
+        cardSecurityService.encrypt(card);
 
         Card updatedCard = cardRepository.save(card);
 
         CardDto cardDto = cardMapper.toCardDto(updatedCard);
 
-        CardSecurityUtils.decrypt(cardDto);
-        CardSecurityUtils.mask(cardDto);
+        cardSecurityService.decrypt(cardDto);
+        cardSecurityService.mask(cardDto);
 
         return cardDto;
     }
@@ -134,6 +136,7 @@ public class CardServiceImpl implements ICardService{
         Card toCard = cardRepository.findById(transferRequest.toCardId())
                 .orElseThrow(() -> new EntityNotFoundException("Card with ID=" + transferRequest.toCardId() + " not found"));
 
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
@@ -146,6 +149,12 @@ public class CardServiceImpl implements ICardService{
                     String.format("The user with ID = %s is not the owner of the provided card with ID = %s", userPrincipal.getId(), toCard.getId()));
         }
 
+        if(fromCard.getStatus() != Status.ACTIVE) {
+            throw new InvalidCardStatusException(fromCard.getId(), fromCard.getStatus());
+        }
+        if(toCard.getStatus() != Status.ACTIVE) {
+            throw new InvalidCardStatusException(toCard.getId(), toCard.getStatus());
+        }
 
         if(fromCard.getBalance().compareTo(transferRequest.amount()) < 0) {
             throw new InsufficientFundsException("Insufficient funds on the card balance");
@@ -155,12 +164,12 @@ public class CardServiceImpl implements ICardService{
         fromCard.setBalance(fromCard.getBalance().subtract(transferRequest.amount()));
 
         CardDto toCardDto = cardMapper.toCardDto(toCard);
-        CardSecurityUtils.decrypt(toCardDto);
-        CardSecurityUtils.mask(toCardDto);
+        cardSecurityService.decrypt(toCardDto);
+        cardSecurityService.mask(toCardDto);
 
         CardDto fromCardDto = cardMapper.toCardDto(fromCard);
-        CardSecurityUtils.decrypt(fromCardDto);
-        CardSecurityUtils.mask(fromCardDto);
+        cardSecurityService.decrypt(fromCardDto);
+        cardSecurityService.mask(fromCardDto);
 
 
         TransferCompletedPayload payload = new TransferCompletedPayload(

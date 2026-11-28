@@ -86,24 +86,23 @@ public class CardController {
             @ApiResponse(responseCode = "404", description = "Card not found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCard(@PathVariable Long id) {
         cardService.deleteCard(id);
         return ResponseEntity.noContent().build();
     }
 
 
-    @Operation(operationId = "transferMoney", summary = "Transfer of funds between the cards of the same user", description = "Transfer of funds between the cards of the same user")
+    @Operation(operationId = "transferMoney", summary = "Transfer funds between the cards of the same user", description = "Transfer of funds between the cards of the same user")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Transfer successful ",
-                    content = {}),
+            @ApiResponse(responseCode = "204", description = "Transfer successful "),
             @ApiResponse(responseCode = "401", description = "Unauthorized"),
             @ApiResponse(responseCode = "404", description = "Card not found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "400", description = "Bad request",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
     })
-    @PutMapping("/transfer")
+    @PostMapping("/transfer")
     public ResponseEntity<Void> transfer(@RequestBody @Valid TransferRequest transferRequest) {
         cardService.transfer(transferRequest);
         return ResponseEntity.noContent().build();

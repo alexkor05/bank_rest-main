@@ -2,6 +2,7 @@ package com.example.bankcards.exception;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.*;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -39,15 +40,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(UserNotOwnerProvidedCardException.class)
     public ProblemDetail userNotOwnerProvidedCardExceptionHandler(UserNotOwnerProvidedCardException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problemDetail.setTitle("Bad request");
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problemDetail.setTitle("User not owner provided card");
         return problemDetail;
     }
 
     @ExceptionHandler(InsufficientFundsException.class)
     public ProblemDetail insufficientFundsExceptionHandler(InsufficientFundsException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problemDetail.setTitle("Insufficient Funds");
+        problemDetail.setTitle("Insufficient funds");
+        return problemDetail;
+    }
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail invalidRefreshTokenExceptionHandler(InvalidRefreshTokenException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problemDetail.setTitle("Invalid refresh token");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail badCredentialsExceptionalHandler(BadCredentialsException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problemDetail.setTitle("Invalid credentials");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ProblemDetail emailAlreadyExistsExceptionHandler(EmailAlreadyExistsException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setProperty("email", ex.getEmail());
+        problemDetail.setTitle("Email already exists");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidCardStatusException.class)
+    public ProblemDetail invalidCardStatusExceptionHandler(InvalidCardStatusException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setProperty("cardId", ex.getCardId());
+        problemDetail.setProperty("cardStatus", ex.getCardStatus());
+        problemDetail.setTitle("Card is not active");
         return problemDetail;
     }
 
