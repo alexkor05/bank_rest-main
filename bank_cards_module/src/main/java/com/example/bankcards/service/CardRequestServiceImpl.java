@@ -2,9 +2,7 @@ package com.example.bankcards.service;
 
 import com.example.bankcards.dto.*;
 import com.example.bankcards.entity.*;
-import com.example.bankcards.exception.AlreadyProcessedException;
-import com.example.bankcards.exception.EntityNotFoundException;
-import com.example.bankcards.exception.RequestNotFoundException;
+import com.example.bankcards.exception.*;
 import com.example.bankcards.mapper.CardMapper;
 import com.example.bankcards.mapper.CardRequestMapper;
 import com.example.bankcards.outbox.dto.CardActivatedPayload;
@@ -16,6 +14,8 @@ import com.example.bankcards.repository.CardRepository;
 import com.example.bankcards.repository.CardRequestRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,11 +42,14 @@ public class CardRequestServiceImpl implements ICardRequestService {
                 .orElseThrow(() -> new EntityNotFoundException("Card with ID=" + cardRequestInfo.cardId() + " not found"));
 
         if(card.getStatus() != Status.ACTIVE && cardRequestInfo.requestType() == RequestType.BLOCK)
-            throw new IllegalStateException("You can only block an active card.");
+            throw new CardBlockException(card.getId());
+
         if(card.getStatus() != Status.BLOCKED && cardRequestInfo.requestType() == RequestType.ACTIVATE)
-            throw new IllegalStateException("You can only activate a blocked card.");
+            throw new CardActivateException(card.getId());
+
 
         Long countByCardIdAndStatus = cardRequestRepository.countByCardIdAndStatus(cardRequestInfo.cardId(), RequestStatus.PENDING);
+
         if(countByCardIdAndStatus > 0) throw new IllegalStateException("A request is already pending");
 
         CardRequest cardRequest = CardRequest.builder()
@@ -61,7 +64,7 @@ public class CardRequestServiceImpl implements ICardRequestService {
         return cardRequestMapper.toCardRequestDto(savedCardRequest);
     }
 
-    @Cacheable(value = "cardRequests", key = "#id")
+
     public List<CardRequestDto> findRequestsByUserId(Long id){
         List<CardRequest> cardRequestList = cardRequestRepository.findByUserId(id);
         return cardRequestMapper.toCardRequestDtoList(cardRequestList);
@@ -71,6 +74,7 @@ public class CardRequestServiceImpl implements ICardRequestService {
         List<CardRequest> cardRequestList = cardRequestRepository.findAllByStatus(RequestStatus.PENDING);
         return cardRequestMapper.toCardRequestDtoList(cardRequestList);
     }
+
 
     @Transactional
     public CardRequestDto processRequest(ProcessCardRequestDto processRequestDto) {

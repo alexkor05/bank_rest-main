@@ -81,6 +81,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setTitle("Card is not active");
         return problemDetail;
     }
+    @ExceptionHandler(CardBlockException.class)
+    public ProblemDetail cardBlockExceptionHandler (CardBlockException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setProperty("cardId", ex.getCardId());
+        return problemDetail;
+    }
+    @ExceptionHandler(CardActivateException.class)
+    public ProblemDetail cardActivateExceptionHandler (CardActivateException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setProperty("cardId", ex.getCardId());
+        return problemDetail;
+    }
+
 
 
 

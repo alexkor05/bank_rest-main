@@ -36,7 +36,8 @@ logging:
 jwt:
   secret: ${JWT_SECRET}
   expiration:
-    access: 900000
+    access: 3600000
+#    access: 900000
     refresh: 604800000
 
 outbox:
@@ -53,3 +54,4 @@ security:
   card:
     pass: ${SECURITY_CARD_PASS}
     salt: ${SECURITY_CARD_SALT}
+
