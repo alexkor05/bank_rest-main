@@ -1,3 +1,6 @@
-spring:
-  profiles:
-    active: automation
+#spring:
+#  profiles:
+##    active: dev
+#    active: automation
+server:
+  port: 8081
